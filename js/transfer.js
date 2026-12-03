@@ -27,7 +27,7 @@ function txt2_carousel_item_template(item) {
                     <div class="x-label">GLB ✓</div>
                 </div>
                 <div style="width: 100%; aspect-ratio: 1">
-                    <video autoplay playsinline loop muted height="100%" src="assets/txt2/videos/${item.video}"></video>
+                    <video class="lazy-video" playsinline loop muted preload="none" height="100%" data-src="assets/txt2/videos/${item.video}"></video>
                 </div>
                 <div class="caption">
                     <div class="x-handwriting">
@@ -43,7 +43,7 @@ function img2_carousel_item_template(item) {
                     <div class="x-label">GLB ✓</div>
                 </div>
                 <div style="width: 100%; aspect-ratio: 1">
-                    <video autoplay playsinline loop muted height="100%" src="assets/img2/videos/${item.video}"></video>
+                    <video class="lazy-video" playsinline loop muted preload="none" height="100%" data-src="assets/img2/videos/${item.video}"></video>
                 </div>
                 <div class="caption">
                     <div class="x-image-prompt">
@@ -69,4 +69,22 @@ function img2_window_template(item) {
     item = JSON.parse(JSON.stringify(item));
     item.model = 'assets/img2/glbs/' + item.model
     return modelviewer_window_template(item, panel);
+}
+
+// Load and play result-card videos only once they scroll into view.
+var lazyVideoObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var v = entry.target;
+        if (v.dataset.src && !v.src) { v.src = v.dataset.src; }
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+        lazyVideoObserver.unobserve(v);
+    });
+}, { rootMargin: '200px 0px' }) : null;
+
+function observeLazyVideos(root) {
+    root.querySelectorAll('video.lazy-video').forEach(function (v) {
+        if (lazyVideoObserver) { lazyVideoObserver.observe(v); }
+        else { v.src = v.dataset.src; v.autoplay = true; }
+    });
 }

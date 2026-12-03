@@ -1,167 +1,323 @@
+<!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>NeurIPS '25 - GuideFlow3D</title>
+        <title>GuideFlow3D: Optimization-Guided Rectified Flow For Appearance Transfer</title>
+        <meta name="description" content="GuideFlow3D is a training-free method that steers a pretrained rectified flow model with differentiable guidance for geometry-aware 3D appearance transfer across shapes and modalities.">
+        <meta name="theme-color" content="#faf9f5">
         <link rel="icon" type="image/png" href="assets/images/logo.png">
-        <link rel="stylesheet" href="fonts/avenir-next/stylesheet.css">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="GuideFlow3D: Optimization-Guided Rectified Flow For Appearance Transfer (NeurIPS 2025)">
+        <meta property="og:description" content="Training-free, geometry-aware 3D appearance transfer by guiding a pretrained rectified flow model.">
+        <meta property="og:url" content="https://sayands.github.io/guideflow3d/">
+        <meta property="og:image" content="https://sayands.github.io/guideflow3d/assets/images/teaser_poster.png">
+        <meta name="twitter:card" content="summary_large_image">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
         <link rel="stylesheet" href="fonts/segoe-print/stylesheet.css">
-        <link rel="stylesheet" href="icons/style.css">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-        <link rel="stylesheet" href="css/window.css">
-        <link rel="stylesheet" href="css/carousel.css">
-        <link rel="stylesheet" href="css/selection_panel.css">
-        <link rel="stylesheet" href="css/main.css">
+        <link rel="stylesheet" href="css/site.css?v=2">
+        <link rel="stylesheet" href="css/window.css?v=1">
+        <link rel="stylesheet" href="css/carousel.css?v=1">
+        <link rel="stylesheet" href="css/selection_panel.css?v=1">
+        <link rel="stylesheet" href="css/components.css?v=2">
         <script src="js/window.js"></script>
-        <script src="js/carousel.js"></script>
+        <script src="js/carousel.js?v=2"></script>
         <script src="js/selection_panel.js"></script>
-        <script src="js/transfer.js"></script>
-		<script src="js/main.js"></script>
-        <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+        <script src="js/transfer.js?v=2"></script>
+        <script src="js/main.js"></script>
+        <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
     </head>
     <body>
-        <div id="main">
-            <div id="title" class="x-gradient-font">
-                <span style="font-size: 80px;"><img src="assets/images/logo.png" alt="GuideFlow3D Logo" style="height: 80px; vertical-align: top; margin-right: 0px;">uideFlow3D</span><br>
-                <span style="font-size: 43px;">Optimization-Guided Rectified Flow For Appearance Transfer</span>
-            </div>
-            <div id="authors">
-                <div><a class="link" href="https://sayands.github.io" target="_blank">Sayan Deb Sarkar</a><sup> 1 </sup></div>
-                <div><a class="link" href="https://vevenom.github.io/" target="_blank">Sinisa Stekovic</a><sup> 2 </sup></div>
-                <div><a class="link" href="https://vincentlepetit.github.io/" target="_blank">Vincent Lepetit</a><sup> 2 </sup></div>
-                <div><a class="link" href="https://ir0.github.io/" target="_blank">Iro Armeni</a><sup> 1 </sup></div>
-            </div>
-            <div id="institution">
-                <div><sup> 1 </sup><a class="link" href="https://www.stanford.edu/" target="_blank">Stanford University</a></div>
-                <div><sup> 2 </sup><a class="link" href="https://imagine-lab.enpc.fr/" target="_blank">ENPC, IP Paris</a></div>
-            </div>
-            <div class="x-center-text" style="font-size: 20px; font-weight: 700; color: #5f5f5f;">
-                NeurIPS 2025 
-            </div>
-            <div id="links">
-                <div><a id="paper" href="https://neurips.cc/virtual/2025/poster/118755" target="_blank">Paper</a></div>
-                <div><a id="arxiv" href="https://arxiv.org/abs/2510.16136" target="_blank"><i class="ai ai-arxiv"></i> arXiv</a></div>
-                <div><a id="code" href="https://github.com/GradientSpaces/GuideFlow3D" target="_blank">Code</a></div>
-                <div><a id="demo" href="https://huggingface.co/spaces/suvadityamuk/GuideFlow3D" target="_blank">Demo</a></div>
-                <div><a id="poster" href="assets/poster.pdf" target="_blank">Poster</a></div>
-                <div><a id="video" href="assets/slides.pdf" target="_blank">Slides</a></div>
-            </div>
-            <div id="teaser">
-                <div style="width: 100%;"><video autoplay playsinline loop muted src="assets/videos/teaser.mp4" poster="assets/images/teaser_poster.png"></video></div>
-            </div>
-            <div class="x-center-text" style="font-size: 20px; font-weight: 500; color: #3f3f3f;">
-                <b>TL;DR:</b> <i>A training-free method that steers pre-trained generative rectified flow with differentiable guidance for robust, geometry-aware 3D appearance transfer across shapes and modalities.</i>
-            </div>
-            <div id="abstract" class="x-gradient-block">
-                Transferring appearance to 3D assets using different representations of the appearance object - such 
-                as images or text - has garnered interest due to its wide range of applications in industries like 
-                gaming, augmented reality, and digital content creation. However, state-of-the-art methods still fail 
-                when the geometry between the input and appearance objects is significantly different. A 
-                straightforward approach is to directly apply a 3D generative model, but we show that this ultimately 
-                fails to produce appealing results. Instead, we propose a principled approach inspired by universal 
-                guidance. Given a pretrained rectified flow model conditioned on image or text, our 
-                training-free method interacts with the sampling process by periodically adding guidance. This 
-                guidance can be modeled as a differentiable loss function, and we experiment with two different types 
-                of guidance including part-aware losses for appearance and self-similarity. Our experiments show that 
-                our approach successfully transfers texture and geometric details to the input 3D asset, outperforming
-                baselines both qualitatively and quantitatively. We also show that traditional metrics are not 
-                suitable for evaluating the task due to their inability of focusing on local details and comparing 
-                dissimilar inputs, in absence of ground truth data. We thus evaluate appearance transfer 
-                quality with a GPT-based system objectively ranking outputs, ensuring robust and human-like assessment, 
-                as further confirmed by our user study. Beyond showcased scenarios, our method is general and could be 
-                extended to different types of diffusion models and guidance functions.
-            </div>
-
-            <div class="x-section-title"><div class="x-gradient-font">Appearance Based Transfer <span style="font-size: 40px; font-weight:600;"></span></div></div>
-            <p>Transfers fine-grained texture and material details through part-aware correspondence between shapes.</p>
-            <div id="results-img2"></div>
-
-            <div class="x-section-title"><div class="x-gradient-font">Self-Similarity Based Transfer <span style="font-size: 40px; font-weight:600;"></span></div></div>
-            <p>Captures coherent structure and detail by guiding transfer through internal self-similarity cues.</p>
-            <div id="results-txt2"></div>
-            
-            <div class="x-section-title"><div class="x-gradient-font">Application <span style="font-size: 40px; font-weight:600;">|</span> 3D Scene Editing</div></div>
-            <p>
-                Seamlessly stylize objects while preserving their geometry and spatial layout for interactive 3D context-aware scene restyling.
-            </p>
-            
-            <div id="teaser">
-                <div style="width: 100%;"><video autoplay playsinline muted src="assets/videos/scene_editing.mp4" poster="assets/images/scene_editing_poster.png"></video></div>
-            </div>
-
-            <div class="x-section-title"><div class="x-gradient-font">Methodology</div></div>
-            <p>
-                <img class="pipeline-img" src="assets/images/pipeline.png" alt="Overview of the method" style="width: 100%;">
-            </p>
-            
-            <p>
-                We introduce <span style="font-size: 16px; font-weight: 600;">GuideFlow3D</span>, a training-free framework for 3D appearance transfer that enables fine-grained control over both geometry and texture, even across objects with large shape differences. 
-                Unlike prior 3D style transfer methods that require retraining or rely on multi-view diffusion, our approach directly steers a pretrained 3D generative model during inference through <em>guided rectified flow sampling</em>.
-                This mechanism interleaves latent flow updates with differentiable optimization, allowing the model to adaptively incorporate new guidance objective without modifying its learned parameters.
-            </p>
-            <p>
-                During the denoising process, we apply two complementary guidance strategies:
-                (i) a <em>part-aware appearance loss</em> that co-segments the input and appearance objects to align textures and geometry across corresponding parts, and 
-                (ii) a <em>self-similarity loss</em> that enforces internal consistency in local regions when appearance cues are derived from text or images. This unified design allows our framework to seamlessly transfer material and structural details from diverse modalities such as 3D meshes, images, or natural language, onto new geometries.
-                As a result, it bridges the gap between geometric and perceptual style transfer in 3D, producing coherent, detailed assets robust to large geometric variations.
-                Its training-free formulation and structured latent design make it efficient, versatile, and easily extendable to new forms of guidance for controllable 3D generation.
-            </p>
-
-            <div class="x-section-title"><div class="x-gradient-font">Concurrent Works</div></div>
-            <p>
-                Several concurrent works explore related directions in 3D appearance transfer and generation. Check them out!
-            </p>
-            <ul style="margin: 16px 32px; color: #2C3E50; font-size: 16px; font-weight: 500; line-height: 1.8;">
-                <li><a class="link" href="https://arxiv.org/abs/2503.16630" target="_blank"><strong>TriTex</strong></a> learns a volumetric texture field from a single textured mesh by mapping semantic features to surface colors.</li>
-                <li><a class="link" href="https://arxiv.org/abs/2509.13301" target="_blank"><strong>StyleSculptor</strong></a> enables zero-shot generation of 3D assets with fine-grained control over both texture and geometry styles using a novel dual-guidance attention mechanism.</li>
-            </ul>
-
-
-
-            <div class="x-section-title"><div class="x-gradient-font">Citation</div></div>
-            <p>
-                If you find our work useful, please consider citing:
-            </p>
-            <p class="bibtex x-gradient-block">
-      @inproceedings{sayandsarkar_2025_guideflow3d,
-      author = {Deb Sarkar, Sayan and Stekovic, Sinisa and Lepetit, Vincent and Armeni, Iro},
-      title = {GuideFlow3D: Optimization-Guided Rectified Flow For 3D Appearance Transfer},
-      booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-      year = {2025},
-}
-            </p>
-            <div style="height: 20px;"> </div>
-            <p class="x-note">
-                <b style="line-height: 32px;">Ethical Considerations</b><br>
-                <i>
-                    Next to the exciting possibilities, there are considerable risks that should be addressed including 
-                    manipulation and Deepfakes for spreading misinformation, concerns regarding 
-                    intellectual property, and bias amplifications. Ethical usage of our method includes 
-                    aspects of disclosing when 3D content is generated using AI, respecting and attributing 
-                    source content licenses, and building systems for understanding biases are some of the ways 
-                    for tackling these issues.  
-                </i>
-            </p>
-            <p class="x-note">
-                <b style="line-height: 32px;">Acknowledgements</b><br>
-                <i>
-                    We thank Nicolas Dufour and Arijit Ghosh from Imagine Labs for helpful discussions on universal guidance, and Liyuan Zhu and Jianhao Zheng from
-                    Gradient Spaces Research Group for help with conducting the user study. 
-                    Website template inspired by <a href="https://microsoft.github.io/TRELLIS/" style="color: #6B8598;" target="_blank">TRELLIS</a>.
-                </i>
-            </p>
-        </div>
-        <div id="bottombar">
-            <div class="row">
-                <div><img src="assets/images/logo.png" alt="GuideFlow3D Logo" style="height: 20px; vertical-align: bottom; margin-right: 4px;"><span style="font-size: 10px; font-weight: 600">uideFlow3D</span>: Optimization-Guided Rectified Flow For 3D Appearance Transfer</div>
-                <div style="display: flex; flex-direction: row; gap: 8px;">
-                    <a href="mailto:sdsarkar@stanford.edu">Contact</a>
-                    <span style="width: 1px; background-color: rgba(255, 255, 255, 0.7);"></span>
-                    <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank">Apache License 2.0</a>
-                    <span style="width: 1px; background-color: rgba(255, 255, 255, 0.7);"></span>
-                    <span>© 2025</span>
+        <nav id="site-nav" class="site-nav" aria-label="Sections">
+            <div class="container site-nav-inner">
+                <a class="site-nav-brand" href="#">GuideFlow3D</a>
+                <button class="site-nav-toggle" type="button" aria-label="Toggle section menu" aria-expanded="false" aria-controls="site-nav-links">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div class="site-nav-links" id="site-nav-links">
+                    <a href="#abstract">Abstract</a>
+                    <a href="#results">Results</a>
+                    <a href="#scene-editing">Scene Editing</a>
+                    <a href="#method">Methodology</a>
+                    <a href="#concurrent">Concurrent Works</a>
+                    <a href="#bibtex">Citation</a>
                 </div>
             </div>
-        </div>
+        </nav>
+
+        <header class="hero">
+            <div class="container">
+                <div class="venue-row">
+                    <a class="venue-pill venue-pill-main" href="https://neurips.cc/virtual/2025/poster/118755" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+                        NeurIPS 2025
+                    </a>
+                </div>
+                <h1 class="title">
+                    <span class="title-word"><img class="title-g" src="assets/images/logo.png" alt="G">uideFlow3D</span>
+                </h1>
+                <p class="title-lead">Optimization-Guided Rectified Flow For Appearance Transfer</p>
+
+                <ul class="authors" aria-label="Authors">
+                    <li><a class="author-name" href="https://sayands.github.io/" target="_blank" rel="noopener">Sayan Deb Sarkar</a><sup>1</sup></li>
+                    <li><a class="author-name" href="https://vevenom.github.io/" target="_blank" rel="noopener">Sinisa Stekovic</a><sup>2</sup></li>
+                    <li><a class="author-name" href="https://vincentlepetit.github.io/" target="_blank" rel="noopener">Vincent Lepetit</a><sup>2</sup></li>
+                    <li><a class="author-name" href="https://ir0.github.io/" target="_blank" rel="noopener">Iro Armeni</a><sup>1</sup></li>
+                </ul>
+                <p class="affil">
+                    <span><sup>1</sup>&nbsp;<a href="https://www.stanford.edu/" target="_blank" rel="noopener">Stanford University</a></span>
+                    <span class="affil-sep" aria-hidden="true">·</span>
+                    <span><sup>2</sup>&nbsp;<a href="https://imagine-lab.enpc.fr/" target="_blank" rel="noopener">ENPC, IP Paris</a></span>
+                </p>
+
+                <div class="logos" id="logos" style="margin-top: 24px;">
+                    <a href="https://www.stanford.edu/" target="_blank" rel="noopener">
+                        <img src="assets/images/logos/stanford.png" alt="Stanford University">
+                    </a>
+                    <a href="https://gradientspaces.stanford.edu/" target="_blank" rel="noopener">
+                        <img src="assets/images/logos/gradient_spaces.png" alt="Gradient Spaces">
+                    </a>
+                    <a href="https://imagine-lab.enpc.fr/" target="_blank" rel="noopener">
+                        <img class="logo-tall" src="assets/images/logos/enpc.png" alt="École des Ponts ParisTech">
+                    </a>
+                </div>
+
+                <div class="actions" aria-label="Resources">
+                    <a class="action primary" href="https://arxiv.org/abs/2510.16136" target="_blank" rel="noopener" aria-label="arXiv abstract">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="8" y1="13" x2="16" y2="13"/>
+                            <line x1="8" y1="17" x2="16" y2="17"/>
+                            <line x1="8" y1="9" x2="10" y2="9"/>
+                        </svg>
+                        <span>arXiv</span>
+                    </a>
+                    <a class="action" href="https://neurips.cc/virtual/2025/poster/118755" target="_blank" rel="noopener" aria-label="NeurIPS paper page">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                        <span>Paper</span>
+                    </a>
+                    <a class="action" href="https://github.com/GradientSpaces/GuideFlow3D" target="_blank" rel="noopener" aria-label="Code on GitHub">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+                        </svg>
+                        <span>Code</span>
+                    </a>
+                    <a class="action" href="https://huggingface.co/spaces/suvadityamuk/GuideFlow3D" target="_blank" rel="noopener" aria-label="Interactive demo on Hugging Face">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        <span>Demo</span>
+                    </a>
+                    <a class="action" href="assets/poster.pdf" target="_blank" rel="noopener" aria-label="Poster PDF">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <span>Poster</span>
+                    </a>
+                    <a class="action" href="assets/slides.pdf" target="_blank" rel="noopener" aria-label="Slides PDF">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                        <span>Slides</span>
+                    </a>
+                    <a class="action" href="#bibtex" aria-label="BibTeX citation">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
+                            <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
+                        </svg>
+                        <span>BibTeX</span>
+                    </a>
+                </div>
+
+                <figure class="teaser" id="teaser" style="max-width: 1000px;">
+                    <video autoplay playsinline loop muted src="assets/videos/teaser.mp4?v=2" poster="assets/images/teaser_poster.png"></video>
+                    <figcaption class="tldr">
+                        <b>TL;DR:</b> A training-free method that steers pre-trained generative rectified flow with differentiable guidance for robust, geometry-aware 3D appearance transfer across shapes and modalities.
+                    </figcaption>
+                </figure>
+            </div>
+        </header>
+
+        <main>
+            <section id="abstract" class="section">
+                <div class="container">
+                    <p class="eyebrow">Abstract</p>
+                    <h2 class="serif-h2">Guiding a pretrained rectified flow model for 3D appearance transfer.</h2>
+                    <p class="prose">
+                        Transferring appearance to 3D assets using different representations of the appearance object, such as images
+                        or text, has garnered interest due to its wide range of applications in industries like gaming, augmented
+                        reality, and digital content creation. However, state-of-the-art methods still fail when the geometry between
+                        the input and appearance objects is significantly different. A straightforward approach is to directly apply a
+                        3D generative model, but we show that this ultimately fails to produce appealing results. Instead, we propose a
+                        principled approach inspired by universal guidance. Given a pretrained rectified flow model conditioned on image
+                        or text, our <strong class="key-claim">training-free method interacts with the sampling process by periodically
+                        adding guidance</strong>.
+                    </p>
+                    <p class="prose">
+                        This guidance can be modeled as a differentiable loss function, and we experiment with two different types of
+                        guidance including <strong class="key-claim">part-aware losses for appearance and self-similarity</strong>. Our
+                        experiments show that our approach <strong class="key-claim">successfully transfers texture and geometric details
+                        to the input 3D asset</strong>, outperforming baselines both qualitatively and quantitatively. We also show that
+                        traditional metrics are not suitable for evaluating the task due to their inability of focusing on local details
+                        and comparing dissimilar inputs, in absence of ground truth data. We thus evaluate appearance transfer quality
+                        with a GPT-based system objectively ranking outputs, ensuring robust and human-like assessment, as further
+                        confirmed by our user study. Beyond showcased scenarios, our method is general and could be extended to
+                        different types of diffusion models and guidance functions.
+                    </p>
+                </div>
+            </section>
+
+            <section id="results" class="section">
+                <div class="container">
+                    <header class="section-header">
+                        <h2 class="serif-h2">Appearance Based Transfer</h2>
+                        <p class="section-subtitle">
+                            Transfers fine-grained texture and material details through part-aware correspondence between shapes.
+                        </p>
+                    </header>
+                    <p class="results-hint">Click any result to inspect the 3D asset.</p>
+                    <div id="results-img2" class="results-block"></div>
+
+                    <header class="section-header" style="margin-top: 56px;">
+                        <h2 class="serif-h2">Self-Similarity Based Transfer</h2>
+                        <p class="section-subtitle">
+                            Captures coherent structure and detail by guiding transfer through internal self-similarity cues.
+                        </p>
+                    </header>
+                    <div id="results-txt2" class="results-block"></div>
+                </div>
+            </section>
+
+            <section id="scene-editing" class="section">
+                <div class="container">
+                    <header class="section-header">
+                        <h2 class="serif-h2">Application: 3D Scene Editing</h2>
+                        <p class="section-subtitle">
+                            Seamlessly stylize objects while preserving their geometry and spatial layout for interactive, context-aware
+                            3D scene restyling.
+                        </p>
+                    </header>
+                    <figure class="media-plate">
+                        <video autoplay playsinline muted loop src="assets/videos/scene_editing.mp4" poster="assets/images/scene_editing_poster.png"></video>
+                    </figure>
+                </div>
+            </section>
+
+            <section id="method" class="section">
+                <div class="container">
+                    <header class="section-header">
+                        <h2 class="serif-h2">Methodology</h2>
+                    </header>
+                    <figure class="figure-plate pipeline-plate">
+                        <img class="pipeline-img" src="assets/images/pipeline.png" alt="Overview of the GuideFlow3D method">
+                    </figure>
+                    <p class="figure-caption">
+                        We introduce <i>GuideFlow3D</i>, a training-free framework for 3D appearance transfer that enables fine-grained
+                        control over both geometry and texture, even across objects with large shape differences. Unlike prior 3D style
+                        transfer methods that require retraining or rely on multi-view diffusion, our approach directly steers a
+                        pretrained 3D generative model during inference through <em>guided rectified flow sampling</em>. This mechanism
+                        interleaves latent flow updates with differentiable optimization, allowing the model to adaptively incorporate
+                        new guidance objectives without modifying its learned parameters.
+                    </p>
+                    <p class="figure-caption">
+                        During the denoising process, we apply two complementary guidance strategies: (i) a <em>part-aware appearance
+                        loss</em> that co-segments the input and appearance objects to align textures and geometry across corresponding
+                        parts, and (ii) a <em>self-similarity loss</em> that enforces internal consistency in local regions when
+                        appearance cues are derived from text or images. This unified design allows our framework to seamlessly transfer
+                        material and structural details from diverse modalities such as 3D meshes, images, or natural language, onto new
+                        geometries. As a result, it bridges the gap between geometric and perceptual style transfer in 3D, producing
+                        coherent, detailed assets robust to large geometric variations. Its training-free formulation and structured
+                        latent design make it efficient, versatile, and easily extendable to new forms of guidance for controllable 3D
+                        generation.
+                    </p>
+                </div>
+            </section>
+
+            <section id="concurrent" class="section">
+                <div class="container">
+                    <header class="section-header">
+                        <h2 class="serif-h2">Concurrent Works</h2>
+                        <p class="section-subtitle">
+                            Several concurrent works explore related directions in 3D appearance transfer and generation. Check them out!
+                        </p>
+                    </header>
+                    <ul class="works-list">
+                        <li><a href="https://arxiv.org/abs/2503.16630" target="_blank" rel="noopener">TriTex</a> learns a volumetric texture field from a single textured mesh by mapping semantic features to surface colors.</li>
+                        <li><a href="https://arxiv.org/abs/2509.13301" target="_blank" rel="noopener">StyleSculptor</a> enables zero-shot generation of 3D assets with fine-grained control over both texture and geometry styles using a novel dual-guidance attention mechanism.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="bibtex" class="section">
+                <div class="container narrow">
+                    <header class="section-header">
+                        <h2 class="serif-h2">Citation</h2>
+                    </header>
+                    <p class="section-subtitle">If you find our work useful, please consider citing:</p>
+                    <div class="bibtex-block">
+                        <button class="ghost-btn bibtex-copy" type="button" data-target="bibtex-snippet" aria-label="Copy BibTeX to clipboard">Copy</button>
+<pre id="bibtex-snippet"><code>@inproceedings{sayandsarkar_2025_guideflow3d,
+  author    = {Deb Sarkar, Sayan and Stekovic, Sinisa and Lepetit, Vincent and Armeni, Iro},
+  title     = {GuideFlow3D: Optimization-Guided Rectified Flow For Appearance Transfer},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2025},
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="notes" class="section">
+                <div class="container">
+                    <div class="note">
+                        <p class="note-title">Ethical Considerations</p>
+                        <p class="prose">
+                            Next to the exciting possibilities, there are considerable risks that should be addressed including
+                            manipulation and Deepfakes for spreading misinformation, concerns regarding intellectual property, and bias
+                            amplifications. Ethical usage of our method includes aspects of disclosing when 3D content is generated using
+                            AI, respecting and attributing source content licenses, and building systems for understanding biases are some
+                            of the ways for tackling these issues.
+                        </p>
+                    </div>
+                    <div class="note">
+                        <p class="note-title">Acknowledgements</p>
+                        <p class="prose">
+                            We thank Nicolas Dufour and Arijit Ghosh from Imagine Labs for helpful discussions on universal guidance, and
+                            Liyuan Zhu and Jianhao Zheng from Gradient Spaces Research Group for help with conducting the user study.
+                            Website template inspired by <a href="https://microsoft.github.io/TRELLIS/" target="_blank" rel="noopener">TRELLIS</a>.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="container">
+                <p class="footer-line">
+                    GuideFlow3D: Optimization-Guided Rectified Flow For Appearance Transfer
+                </p>
+                <p class="footer-line muted footer-legal">
+                    <a href="mailto:sdsarkar@stanford.edu">Contact</a>
+                    <span class="affil-sep" aria-hidden="true">·</span>
+                    <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>
+                    <span class="affil-sep" aria-hidden="true">·</span>
+                    <span>&copy; 2025</span>
+                </p>
+            </div>
+        </footer>
+
+        <script src="js/theme.js?v=1"></script>
     </body>
 </html>

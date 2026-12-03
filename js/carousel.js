@@ -53,6 +53,7 @@ function carousel_render(carousel_id) {
             item.innerHTML = "";
         }
     }
+    if (typeof observeLazyVideos === 'function') observeLazyVideos(carousel);
 }
 
 
